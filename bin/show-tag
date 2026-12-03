@@ -9,7 +9,7 @@ if [ -f "$CONFDIR/Tag.txt" ]
      then
 	     mkdir -p $CONFDIR
      fi
-     if [ -e "/opt/cos/sbin/show-sn" ] 
+     if [ -e "/opt/cos/bin/show-sn" ] 
      then
              if [ -f "$CONFDIR/SN.txt" ]
              then
