@@ -9,42 +9,39 @@ if [ -f "$CONFDIR/Tag.txt" ]
      then
 	     mkdir -p $CONFDIR
      fi
-     if [ -e "$BINDIR/show-sn" ] 
+     if [ -e "/opt/cos/sbin/show-sn" ] 
      then
-	     if [ -f "$CONFDIR/SN.txt" ]
+             if [ -f "$CONFDIR/SN.txt" ]
              then
-		SN=`cat $CONFDIR/SN.txt`
-	     else
-                SN=`$BINDIR/show-sn`
-	     fi
+                SN=`cat $CONFDIR/SN.txt`
+             else
+                SN=`/opt/cos/sbin/show-sn`
+             fi
      else
-	     echo "Missing: $BINDIR/show-sn"
+	     echo "Missing: /opt/cos/sbin/show-sn"
 	     exit 0
      fi
      if [ -e "$BINDIR/sn-query" ] 
      then
-             $BINDIR/sn-query $SN > /tmp/$SN.txt
+             $BINDIR/sn-query $SN > /tmp/$SN.json
      else
 	     echo "Missing: $BINDIR/sn-query"
 	     exit 0
      fi
-     if [ -s "/tmp/$SN.txt" ]
+     if [ -s "/tmp/$SN.json" ]
      then
-         IN=`cat /tmp/$SN.txt`
-         arrIN=(${IN//,/ })
-         Rows=`echo ${arrIN[0]} | cut -f2 -d: | sed -e 's/"//g'`
+	 Tag=`jq '. .rows[0].asset_tag' /tmp/$SN.json`
      else
 	 echo "Missing VPN connection"
 	 exit 0
      fi
-     if [ "$Rows" == "0" ] 
+     if [ "$Tag" == "" ] 
      then
 	echo "COS999999"
      else
-        Tag=`echo ${arrIN[3]} | cut -f2 -d: | sed -e 's/"//g'` 
+        Tag=`echo $Tag | sed -e 's/"//g'` 
         echo $Tag > $CONFDIR/Tag.txt
         echo $Tag
-	chmod 644 $CONFDIR/Tag.txt
      fi
-     /bin/rm /tmp/$SN.txt
+     /bin/rm /tmp/$SN.json
 fi
